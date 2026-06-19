@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Pour Card - Estancia IT Park</title>
+    <style>
+        :root { --primary: #0284c7; --dark: #0f172a; --light: #f8fafc; --success: #22c55e; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background: #e2e8f0; color: var(--dark); padding: 10px; display: flex; flex-direction: column; align-items: center; }
+        .app-container { background: white; max-width: 500px; width: 100%; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: var(--primary); font-size: 20px; margin-bottom: 5px; text-transform: uppercase; }
+        h2 { text-align: center; font-size: 14px; color: #64748b; margin-bottom: 20px; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
+        .section { background: var(--light); padding: 15px; border-radius: 8px; margin-bottom: 15px; border-left: 4px solid var(--primary); }
+        .section-title { font-weight: bold; margin-bottom: 12px; color: var(--dark); font-size: 15px; }
+        .form-group { margin-bottom: 12px; }
+        label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #475569; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; background: white; }
+        .checkbox-group { display: flex; align-items: center; gap: 10px; background: white; padding: 8px; border-radius: 6px; border: 1px solid #e2e8f0; margin-bottom: 8px; }
+        .checkbox-group input { width: auto; }
+        .btn { width: 100%; padding: 12px; background: var(--primary); color: white; border: none; border-radius: 6px; font-weight: bold; font-size: 16px; cursor: pointer; margin-top: 10px; }
+        .btn-demo { background: #64748b; font-size: 12px; padding: 6px; margin-bottom: 15px; }
+        .history-card { background: white; border: 1px solid #e2e8f0; padding: 12px; border-radius: 8px; margin-top: 10px; }
+        .whatsapp-btn { background: #25D366; color: white; padding: 6px 12px; border-radius: 4px; text-decoration: none; font-size: 12px; display: inline-block; margin-top: 8px; font-weight: bold; }
+        #sig-canvas { border: 1px dashed #cbd5e1; background: white; width: 100%; height: 100px; border-radius: 6px; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <h1>Estancia IT Park Pvt. Ltd</h1>
+    <h2>Quality Management - POUR CARD</h2>
+
+    <button type="button" class="btn btn-demo" onclick="fillDemo()">✨ Pre-fill Demo Data (டெமோ விபரம் நிரப்ப)</button>
+
+    <form id="pourCardForm" onsubmit="saveData(event)">
+        <div class="section">
+            <div class="section-title">General Details</div>
+            <div class="form-group">
+                <label>Sl. No / தேதி</label>
+                <div style="display:flex; gap:10px;">
+                    <input type="number" id="slNo" placeholder="Sl No" required>
+                    <input type="date" id="date" required>
+                </div>
+            </div>
+            <div class="form-group"><label>Structure Name</label><input type="text" id="structureName" placeholder="e.g., Rain water tank manhole" required></div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Details of Concrete Pour</div>
+            <div class="form-group"><label>Structure / Location</label><input type="text" id="structure" placeholder="Manhole" required></div>
+            <div class="form-group"><label>Location / Level</label><input type="text" id="location" placeholder="East outer expansion" required></div>
+            <div class="form-group"><label>Drawing No / Grade</label>
+                <div style="display:flex; gap:10px;">
+                    <input type="text" id="drawingNo" placeholder="Drawing No" required>
+                    <select id="grade"><option>M20</option><option>M25</option><option>M30</option><option selected>M40</option></select>
+                </div>
+            </div>
+            <div class="form-group"><label>Quantity (cum) / Slump (mm)</label>
+                <div style="display:flex; gap:10px;">
+                    <input type="text" id="qty" placeholder="4 cum" required>
+                    <input type="text" id="slump" placeholder="210 mm">
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Clearances (டிக் செய்யவும்)</div>
+            <div class="checkbox-group"><input type="checkbox" id="c1" checked><label for="c1">Center line & Base line check</label></div>
+            <div class="checkbox-group"><input type="checkbox" id="c2" checked><label for="c2">Formwork Alignment & Shuttering Oil</label></div>
+            <div class="checkbox-group"><input type="checkbox" id="c3" checked><label for="c3">Reinforcement / Cover blocks checked</label></div>
+            <div class="checkbox-group"><input type="checkbox" id="c4" checked><label for="c4">Safety PPE & Access Walkway</label></div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Signatures & Approvals</div>
+            <div class="form-group"><label>Prepared By (Site Engineer)</label><input type="text" id="prepBy" placeholder="Hariharan" required></div>
+            <div class="form-group"><label>Digital Signature (விரலால் எழுதவும்)</label><canvas id="sig-canvas"></canvas></div>
+        </div>
+
+        <button type="submit" class="btn">Save Pour Card (சேமிக்கவும்)</button>
+    </form>
+
+    <div style="margin-top: 30px;">
+        <h3>📋 Saved History</h3>
+        <input type="text" id="search" onkeyup="searchData()" placeholder="தேடவும்..." style="margin: 10px 0;">
+        <div id="historyList"></div>
+    </div>
+</div>
+
+<script>
+    const canvas = document.getElementById('sig-canvas');
+    const ctx = canvas.getContext('2d');
+    let drawing = false;
+    canvas.addEventListener('mousedown', () => drawing = true);
+    canvas.addEventListener('mouseup', () => { drawing = false; ctx.beginPath(); });
+    canvas.addEventListener('mousemove', draw);
+    canvas.addEventListener('touchstart', (e) => { drawing = true; e.preventDefault(); });
+    canvas.addEventListener('touchend', () => { drawing = false; ctx.beginPath(); });
+    canvas.addEventListener('touchmove', (e) => { draw(e.touches[0]); e.preventDefault(); });
+
+    function draw(e) {
+        if(!drawing) return;
+        ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.strokeStyle = '#0f172a';
+        const rect = canvas.getBoundingClientRect();
+        ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+        ctx.stroke(); ctx.beginPath(); ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+    }
+
+    function fillDemo() {
+        document.getElementById('slNo').value = 101;
+        document.getElementById('date').value = '2026-06-19';
+        document.getElementById('structureName').value = 'Rain water tank manhole';
+        document.getElementById('structure').value = 'Manhole';
+        document.getElementById('location').value = 'East outer expansion';
+        document.getElementById('drawingNo').value = 'CB-3D-EW-RW-01';
+        document.getElementById('qty').value = '4 cum';
+        document.getElementById('slump').value = '210 mm';
+        document.getElementById('prepBy').value = 'Hariharan';
+    }
+
+    function saveData(e) {
+        e.preventDefault();
+        const data = {
+            slNo: document.getElementById('slNo').value,
+            date: document.getElementById('date').value,
+            structName: document.getElementById('structureName').value,
+            grade: document.getElementById('grade').value,
+            qty: document.getElementById('qty').value,
+            prepBy: document.getElementById('prepBy').value
+        };
+        let list = JSON.parse(localStorage.getItem('pourCards')) || [];
+        list.push(data);
+        localStorage.setItem('pourCards', JSON.stringify(list));
+        alert('Pour Card வெற்றிகரமாக சேமிக்கப்பட்டது!');
+        displayData();
+        document.getElementById('pourCardForm').reset();
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function displayData() {
+        const list = JSON.parse(localStorage.getItem('pourCards')) || [];
+        const container = document.getElementById('historyList');
+        container.innerHTML = list.map((item) => {
+            const msg = encodeURIComponent(`*ESTANCIA IT PARK - POUR CARD APPROVAL*\n\nSl No: ${item.slNo}\nDate: ${item.date}\nStructure: ${item.structName}\nGrade: ${item.grade}\nQty: ${item.qty}\nStatus: Cleared\nPrepared By: ${item.prepBy}`);
+            return `
+                <div class="history-card">
+                    <strong>Sl No: ${item.slNo} | Date: ${item.date}</strong><br>
+                    <span>Structure: ${item.structName} (${item.grade})</span><br>
+                    <a href="https://wa.me/?text=${msg}" target="_blank" class="whatsapp-btn">🟢 Send via WhatsApp</a>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function searchData() {
+        let filter = document.getElementById('search').value.toUpperCase();
+        let cards = document.getElementsByClassName('history-card');
+        for (let i = 0; i < cards.length; i++) {
+            let txt = cards[i].innerText;
+            cards[i].style.display = txt.toUpperCase().indexOf(filter) > -1 ? "" : "none";
+        }
+    }
+    window.onload = displayData;
+</script>
+</body>
+</html>
